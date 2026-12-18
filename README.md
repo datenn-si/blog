@@ -91,6 +91,15 @@ Work on a `feature` or `fix` branch. Merge into `main` only through a pull reque
 - A pull request to `main` runs CI: lint, format, test, and build (`.github/workflows/ci.yml`).
 - A push to `main` runs Deploy: build, then deploy to Cloudflare Workers (`.github/workflows/deploy.yml`).
 
+## Tor Onion Build
+
+The onion version is served at `http://blog.datensiedarcss5timidn2ql4cmyaqyoywstaevwbgnfrqtrhaejpwyd.onion/`.
+Build it with `BUILD_TARGET=onion` set, for example `$env:BUILD_TARGET = 'onion'; pnpm build` in PowerShell.
+That build drops the Cloudflare adapter, points the site and profile URLs at the onion address, and omits the giscus comments so that reading does not contact a third party.
+It produces plain static output in `dist/` for a static file server.
+The clearnet pages advertise the onion version with an `onion-location` meta tag.
+Article Markdown is served by this site at `/posts/<slug>.md` in both builds.
+
 ## Updating articles
 
 Articles live in the [`datenn-si/posts`](https://github.com/datenn-si/posts) submodule. A push to `main` there publishes when one of its commits has a subject line that starts with `post:`. Use that prefix for a new article and for a later edit.

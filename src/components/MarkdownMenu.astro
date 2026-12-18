@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from "astro:content";
 
-import { postMarkdownUrl } from "@/lib/posts";
+import { postMarkdownUrl } from "@/lib/post-markdown";
 
 type Props = {
   post: CollectionEntry<"posts">;
@@ -83,7 +83,7 @@ const markdownUrl = postMarkdownUrl(post);
         <span class="text-sm font-medium text-ink" data-md-copy-link-label
           >マークダウンへのリンクをコピー</span
         >
-        <span class="text-xs text-muted">GitHub の raw ファイルへのリンク</span>
+        <span class="text-xs text-muted">Markdown ファイルへのリンク</span>
       </span>
     </button>
   </div>
@@ -157,7 +157,8 @@ const markdownUrl = postMarkdownUrl(post);
         copyLinkButton.addEventListener("click", async () => {
           try {
             await navigator.clipboard.writeText(
-              copyLinkButton.dataset.mdUrl ?? "",
+              new URL(copyLinkButton.dataset.mdUrl ?? "", window.location.href)
+                .href,
             );
             showFeedback();
             close();

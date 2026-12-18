@@ -11,3 +11,5 @@ description: blog.datenn.si における個人情報の取り扱いについて�
 ## アクセス解析
 
 当サイトでは、サイトの利用状況を把握するために Cloudflare Web Analytics を利用しています。
+
+Tor onion 版ではアクセス解析を利用していません。

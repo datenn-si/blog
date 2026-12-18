@@ -63,5 +63,7 @@ test('csp allows giscus', () => {
   );
   assert.ok(headers.includes("style-src-elem 'self' 'unsafe-inline' https://giscus.app"));
   assert.ok(headers.includes('frame-src https://giscus.app'));
+  assert.ok(headers.includes("connect-src 'self';"));
+  assert.equal(headers.includes('raw.githubusercontent.com'), false);
   assert.equal(headers.includes('/giscus/'), false);
 });

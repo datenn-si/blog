@@ -1,5 +1,7 @@
 // @ts-check
 import { spawn } from 'node:child_process';
+import { readdir, readFile, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, fontProviders } from 'astro/config';
 
@@ -17,10 +19,50 @@ import remarkGfm from 'remark-gfm';
 import remarkLinkCard from 'remark-link-card-plus';
 import remarkGithubAlerts from 'remark-github-alerts';
 
-import { siteConfig } from '@/constants';
+import { isOnionBuild, siteConfig } from '@/constants';
 import { ogImageIntegration } from '@/lib/og-image';
 
 const pagefindBin = fileURLToPath(new URL('./runner/bin.cjs', import.meta.resolve('pagefind')));
+
+/** @returns {import('astro').AstroIntegration} */
+function onionCleanupIntegration() {
+  return {
+    name: 'onion-cleanup',
+    hooks: {
+      // Astro emits the comments script chunk even when the component is
+      // omitted, so drop it once nothing references it.
+      'astro:build:done': async ({ dir }) => {
+        if (!isOnionBuild) return;
+        const root = fileURLToPath(dir);
+        const assets = await readdir(join(root, '_astro'));
+        const chunks = assets.filter(
+          (name) => name.startsWith('Comments.') && name.endsWith('.js'),
+        );
+        if (chunks.length === 0) return;
+        /** @type {(path: string) => Promise<string[]>} */
+        const walk = async (path) => {
+          const entries = await readdir(path, { withFileTypes: true });
+          const files = [];
+          for (const entry of entries) {
+            const child = join(path, entry.name);
+            if (entry.isDirectory()) files.push(...(await walk(child)));
+            else if (entry.name.endsWith('.html')) files.push(child);
+          }
+          return files;
+        };
+        for (const html of await walk(root)) {
+          const content = await readFile(html, 'utf8');
+          for (const chunk of chunks) {
+            if (content.includes(chunk)) {
+              throw new Error(`onion build still references ${chunk}`);
+            }
+          }
+        }
+        for (const chunk of chunks) await rm(join(root, '_astro', chunk));
+      },
+    },
+  };
+}
 
 /** @returns {import('astro').AstroIntegration} */
 function pagefindIntegration() {
@@ -62,7 +104,7 @@ const rehypeTocPlugin = rehypeToc;
 export default defineConfig({
   site: siteConfig.siteUrl,
   trailingSlash: 'always',
-  adapter: cloudflare(),
+  ...(isOnionBuild ? {} : { adapter: cloudflare() }),
 
   markdown: {
     processor: unified({
@@ -170,5 +212,6 @@ export default defineConfig({
     mdx(),
     sitemap(),
     pagefindIntegration(),
+    onionCleanupIntegration(),
   ],
 });

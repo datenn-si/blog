@@ -88,6 +88,15 @@
 - `main` への pull request では CI が lint、format、test、build を実行します（`.github/workflows/ci.yml`）
 - `main` への push では Deploy が build のあと Cloudflare Workers へ deploy します（`.github/workflows/deploy.yml`）
 
+## Tor Onion ビルド
+
+onion 版は `http://blog.datensiedarcss5timidn2ql4cmyaqyoywstaevwbgnfrqtrhaejpwyd.onion/` で公開します。
+ビルドは `BUILD_TARGET=onion` を設定して行います。PowerShell では `$env:BUILD_TARGET = 'onion'; pnpm build` です。
+このビルドでは Cloudflare アダプタを外し、サイトとプロフィールの URL を onion アドレスへ切り替え、閲覧時に第三者へ接続しないよう giscus のコメント欄を出しません。
+静的ファイルサーバー向けの出力が `dist/` に出ます。
+クリアネット側のページでは `onion-location` meta タグで onion 版を案内します。
+記事の Markdown はどちらのビルドでも、このサイトの `/posts/<slug>.md` で配信します。
+
 ## 記事の自動更新
 
 記事は [`datenn-si/posts`](https://github.com/datenn-si/posts) サブモジュールにあります。そこの `main` へ push したコミットのうち、件名が `post:` で始まるものがあると公開処理が始まります。新規投稿も、その後の更新も、この接頭辞を使います。
