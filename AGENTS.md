@@ -19,7 +19,7 @@ Key architecture points:
 
 When starting the dev server, use background mode:
 
-```
+```sh
 astro dev --background
 ```
 
@@ -30,6 +30,7 @@ This project uses pnpm and Node 22.13+ (`package.json`):
 - Install dependencies: `pnpm install --frozen-lockfile`
 - Start the dev server: `pnpm dev` or `astro dev --background`
 - Build production output: `pnpm build`
+- Build the Tor onion version: set `BUILD_TARGET=onion` and run `pnpm build`. That drops the Cloudflare adapter, switches the site and profile URLs to the onion address in `src/constants.ts`, and omits the giscus comments, producing plain static output. Article Markdown is served at `/posts/<slug>.md` in both builds.
 - Preview the built site: `pnpm preview`
 - Lint: `pnpm lint`
 - Fix lint issues: `pnpm lint:fix`
@@ -54,7 +55,7 @@ Tests use Node's built-in runner (`node --experimental-strip-types --test`) and 
 
 ## Documentation
 
-Full documentation: https://docs.astro.build
+Full documentation: <https://docs.astro.build>
 
 Consult these guides before working on related tasks:
 

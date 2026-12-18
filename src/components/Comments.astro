@@ -1,10 +1,24 @@
-<section class="mt-10 border-t border-line pt-8" aria-labelledby="comments-heading">
-  <h2 id="comments-heading" class="mb-4 text-lg font-bold">コメント</h2>
-  <div id="giscus-comments"></div>
-</section>
+---
+import { isOnionBuild } from "@/constants";
+---
 
-<script>
-  import { initComments } from "@/scripts/comments";
+{
+  !isOnionBuild && (
+    <>
+      <section
+        class="mt-10 border-t border-line pt-8"
+        aria-labelledby="comments-heading"
+      >
+        <h2 id="comments-heading" class="mb-4 text-lg font-bold">
+          コメント
+        </h2>
+        <div id="giscus-comments" />
+      </section>
+      <script>
+        import { initComments } from "@/scripts/comments";
 
-  initComments();
-</script>
+        initComments();
+      </script>
+    </>
+  )
+}

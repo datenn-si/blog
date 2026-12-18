@@ -1,6 +1,12 @@
 import type { ImageMetadata } from 'astro';
 import icon from '@/assets/icon.png';
 
+// The onion build is plain static output for nginx, so it must not
+// reference the clearnet origin or the Cloudflare adapter.
+export const isOnionBuild = process.env.BUILD_TARGET === 'onion';
+export const onionAddress = 'datensiedarcss5timidn2ql4cmyaqyoywstaevwbgnfrqtrhaejpwyd.onion';
+export const profileUrl = isOnionBuild ? `http://${onionAddress}/` : 'https://datenn.si/';
+
 export const postsPerPage = 10;
 export const recommendedPostsLimit = 3;
 
@@ -37,7 +43,7 @@ export const siteConfig: {
   readonly twitterUserName: string;
 } = {
   siteName: 'blog.datenn.si',
-  siteUrl: 'https://blog.datenn.si/',
+  siteUrl: isOnionBuild ? `http://blog.${onionAddress}/` : 'https://blog.datenn.si/',
   siteDefaultDescription:
     '「だてんし」（@datenn-si）の個人ブログ。Web開発や生成 AI 関連のことを書いていきます。',
   siteDefaultOGImagePath: '/og-image.png',
@@ -52,7 +58,7 @@ export const socialLinks: {
 }[] = [
   {
     name: 'プロフィール',
-    url: 'https://datenn.si/',
+    url: profileUrl,
     iconClass: 'icon-[mdi--internet]',
   },
   {

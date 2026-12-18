@@ -51,11 +51,6 @@ export function postPath(id: string): string {
   return `/posts/${encodeURIComponent(id)}/`;
 }
 
-export function postMarkdownUrl(post: Post): string {
-  const folder = `${formatPostDateIso(post.data.published)}-${encodeURIComponent(post.id)}`;
-  return `https://raw.githubusercontent.com/datenn-si/posts/main/${folder}/README.mdx`;
-}
-
 export function tagPath(tag: string): string {
   return `/tags/${encodeURIComponent(tag)}/`;
 }

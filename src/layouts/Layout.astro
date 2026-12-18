@@ -10,7 +10,7 @@ type Props = {
 import { Font } from "astro:assets";
 
 import "@/styles/global.css";
-import { siteConfig } from "@/constants";
+import { isOnionBuild, onionAddress, siteConfig } from "@/constants";
 import { themeBootScript } from "@/lib/theme-boot";
 import { tocBootScript } from "@/lib/toc-boot";
 
@@ -21,6 +21,7 @@ const { title, description, ogImagePath, noIndex, tocBoot } = Astro.props;
 
 const titleTemplate =
   Astro.url.pathname === "/" ? title : `${title} | ${siteConfig.siteName}`;
+const onionLocation = `http://blog.${onionAddress}${Astro.url.pathname}`;
 const ogImageUrl = new URL(
   ogImagePath || siteConfig.siteDefaultOGImagePath,
   siteConfig.siteUrl,
@@ -45,6 +46,11 @@ const ogImageUrl = new URL(
       content={description || siteConfig.siteDefaultDescription}
     />
     <link rel="canonical" href={Astro.url.href} />
+    {
+      !isOnionBuild && (
+        <meta http-equiv="onion-location" content={onionLocation} />
+      )
+    }
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:site_name" content={siteConfig.siteName} />
     <meta property="og:title" content={titleTemplate} /><meta
